@@ -1,0 +1,18 @@
+
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow users to upload profile pictures to a specific folder named after their UID.
+    match /profile-pictures/{userId}/{fileName} {
+      // Users can only read and write to their own folder.
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Optional: Add some constraints on the uploaded files.
+      // - Max file size: 5MB
+      // - Allowed content types: PNG, JPEG
+      allow write: if request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/png|image/jpeg');
+    }
+  }
+}
